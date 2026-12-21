@@ -36,7 +36,7 @@ export default function DocumentosPage() {
     const matterFromUrl = new URLSearchParams(window.location.search).get("matter");
     if (matterFromUrl) setMatterId(matterFromUrl);
     let alive = true;
-    let supabase;
+    let supabase: ReturnType<typeof getSupabase>;
     try { supabase = getSupabase(); } catch (e) { setError(e instanceof Error ? e.message : "Supabase no está configurado"); setReady(true); return; }
     supabase.auth.getSession().then(async ({ data }) => {
       if (!alive) return;
