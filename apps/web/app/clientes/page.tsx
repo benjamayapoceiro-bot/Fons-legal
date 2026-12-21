@@ -14,7 +14,7 @@ export default function ClientesPage(){
  const [session,setSession]=useState<Session|null>(null),[ready,setReady]=useState(false),[rows,setRows]=useState<Client[]>([]);
  const [form,setForm]=useState<FormState>(blank),[editing,setEditing]=useState<string|null>(null),[showForm,setShowForm]=useState(false),[query,setQuery]=useState("");
  const [error,setError]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
- let supabase; try{supabase=getSupabase()}catch{supabase=null}
+ let supabase: ReturnType<typeof getSupabase> | null = null; try{supabase=getSupabase()}catch{supabase=null}
  useEffect(()=>{if(!supabase){setError("Supabase no está configurado.");setReady(true);return}let alive=true;supabase.auth.getSession().then(({data})=>{if(!alive)return;setSession(data.session);setReady(true)});const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>setSession(s));return()=>{alive=false;subscription.unsubscribe()}},[]);
  const load=useCallback(async()=>{if(!supabase||!session)return;const {data,error}=await supabase.from("clients").select("id,user_id,name,kind,email,phone,address,notes,created_at,updated_at").order("name");if(error)setError("No se pudieron cargar los clientes: "+error.message);else setRows((data||[]) as Client[])},[session]);
  useEffect(()=>{void load()},[load]);
